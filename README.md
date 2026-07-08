@@ -1,264 +1,147 @@
-# Agentic Creative Agency — Full Architecture
+# Agentic Creative Agency
 
-> Built on Hermes Agent. Brain + Factory merged.
-> Last updated: June 25, 2026
-
----
-
-## Overview
-
-The Agentic Creative Agency is a full-stack creative production system where an AI agent orchestrates the entire pipeline — from brief intake through generation, multi-specialist review, and delivery.
-
-**Brain (qualitative):** critic-handbook, brand-dna, tasteful-design (7 specialists + Boss synthesis)
-**Factory (quantitative):** CLIP score, IQA-PyTorch, axe-core, Pa11y, Lighthouse, Stylelint, Langfuse
+> A full, working blueprint for running a **creative agency as an autonomous agent system** — brief → concept → production → review → delivery — built on [Hermes Agent](https://hermes-agent.nousresearch.com).
+>
+> This is not a demo. It's the actual skills, profiles, routing, and quality gates that produce real creative work (social posts, carousels, brand systems, video, landing pages). Built in public by [@0xsteamboat](https://github.com/chintheman).
 
 ---
 
-## Architecture Diagram
+## The core idea: autonomous-first
+
+Most "AI design" workflows stop at *generate an image, human finishes it*. This system inverts that.
+
+**The agent delivers finished work end-to-end.** Quality doesn't come from a human taste pass — it comes from two things:
+
+1. **Strong reasoning at the judgment seats** — the creative director, reviewer, and voice-check roles run on a frontier model, not a cheap one.
+2. **A reflexion review loop** — Generator → Critic → Adjudicator, iterating against a scored rubric until the work clears the bar (≥ 8.5/10) or hits a hard iteration cap.
+
+A human *can* step in (open the Figma file, polish the craft layer) — but the system never *depends* on it. Human-in-loop is an enhancement, never a requirement.
+
+> **The honest part:** driving a design tool by code produces structurally-correct but visually-flat "programmer art" (~4/10). So we don't ask the agent to *design layouts from scratch*. We use **FLUX** for the beautiful pixels and **Figma** only as an optional, editable scaffold. See [`docs/ecosystem-reference.md`](docs/ecosystem-reference.md) §6.
+
+---
+
+## Architecture
 
 ```
-                           ┌─────────────────────────┐
-                           │     CREATIVE BRIEF       │
-                           │  brainstorming skill     │
-                           │  brand-dna loaded        │
-                           └────────────┬────────────┘
-                                        │
-              ┌─────────────────────────┼─────────────────────────┐
-              ▼                         ▼                         ▼
-   ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
-   │  🎨 GRAPHICS      │   │  🎬 VIDEO         │   │  🌐 WEB           │
-   │                  │   │                  │   │                  │
-   │ ComfyUI          │   │ Pixverse v6      │   │ Reframe MCP       │
-   │ FAL.ai FLUX 2    │   │ HyperFrames      │   │ Screenshot-to-Code│
-   │ Sivi MCP         │   │ MoviePy           │   │ shadcn/ui         │
-   │ canvas-design    │   │ Remotion          │   │ Penpot            │
-   │ algorithmic-art  │   │ OpenMontage       │   │ Three.js + 8      │
-   └────────┬─────────┘   └────────┬─────────┘   └────────┬─────────┘
-            │                      │                      │
-            └──────────────────────┼──────────────────────┘
-                                   │
-                    ┌──────────────▼──────────────┐
-                    │     CREATIVE OUTPUT          │
-                    └──────────────┬──────────────┘
-                                   │
-     ┌─────────────────────────────┼─────────────────────────────┐
-     │            🔍 AUTOMATED REVIEW (FACTORY)                   │
-     │                                                           │
-     │  ┌──────────────┐ ┌───────────┐ ┌────────────┐ ┌────────┐ │
-     │  │ Image Gate   │ │ Web Gate  │ │ A11y Gate  │ │Brand   │ │
-     │  │              │ │           │ │            │ │Gate    │ │
-     │  │ CLIP score   │ │Stylelint  │ │ axe-core   │ │Colour  │ │
-     │  │ IQA-PyTorch  │ │Style Dict │ │ Pa11y       │ │ Thief  │ │
-     │  │ Colour Thief │ │Reframe    │ │ Lighthouse  │ │brand-  │ │
-     │  │ TinyColor    │ │ 37-rule   │ │             │ │dna     │ │
-     │  └──────┬───────┘ └─────┬─────┘ └──────┬──────┘ └───┬────┘ │
-     │         └───────────────┼──────────────┼────────────┘      │
-     │                         ▼              ▼                   │
-     │               ┌─────────────────────────────┐             │
-     │               │  ⚡ QUANTITATIVE VERDICT     │             │
-     │               │  Scores + flag counts        │             │
-     │               └─────────────┬───────────────┘             │
-     └─────────────────────────────┼─────────────────────────────┘
-                                   │
-     ┌─────────────────────────────┼─────────────────────────────┐
-     │            🧠 CREATIVE REVIEW (BRAIN)                      │
-     │                                                           │
-     │  ┌──────────────┐ ┌───────────┐ ┌────────────┐           │
-     │  │ Typography   │ │ Intent    │ │ Narrative  │           │
-     │  │ Specialist   │ │ Specialist│ │ Specialist │           │
-     │  │              │ │           │ │            │           │
-     │  │ critic-      │ │ critic-   │ │ critic-    │           │
-     │  │ handbook     │ │ handbook  │ │ handbook   │           │
-     │  │ + tasteful   │ │ CD review │ │ hook       │           │
-     │  │ design       │ │ method    │ │ strength   │           │
-     │  └──────┬───────┘ └─────┬─────┘ └──────┬─────┘           │
-     │         └───────────────┼──────────────┘                  │
-     │                         ▼                                 │
-     │               ┌─────────────────────────────┐             │
-     │               │  🎯 QUALITATIVE VERDICT     │             │
-     │               │  Weighted score + reasoning  │             │
-     │               └─────────────┬───────────────┘             │
-     └─────────────────────────────┼─────────────────────────────┘
-                                   │
-                    ┌──────────────▼──────────────┐
-                    │      BOSS SYNTHESIS          │
-                    │                              │
-                    │  Factory score (quant)        │
-                    │  + Brain verdict (qual)       │
-                    │  = Weighted final score       │
-                    │                              │
-                    │  SHIP / REVISE / BLOCK       │
-                    │  Fix list with references    │
-                    └──────────────┬──────────────┘
-                                   │
-                    ┌──────────────┴──────────────┐
-                    │                             │
-              ❌ REVISE/BLOCK              ✅ SHIP
-              ┌──────────────┐      ┌──────────────┐
-              │ LLM critique │      │ verification │
-              │ + fix prompt │      │ protocol     │
-              │ → regenerate │      │ gate         │
-              └──────┬──────┘      └──────┬───────┘
-                     │                    │
-                     └──── LOOP ─────────┘
-                                   │
-                    ┌──────────────▼──────────────┐
-                    │  📊 OBSERVABILITY            │
-                    │  Langfuse: score history     │
-                    │  regression detection        │
-                    │  prompt A/B test results     │
-                    │  quality trend dashboard     │
-                    └──────────────────────────────┘
+ENGAGEMENT LIFECYCLE
+  INTAKE → SCOPE → PRODUCTION → PRESENTATION → CLOSE
+                    │
+7-STAGE PIPELINE    ▼
+  Stage 0  BRIEF        — brand DNA + account memory + brief-back
+  Stage 1  PLAN         — skill/role assignment, scope statement
+  Stage 2  CONCEPT      — visual draft + copy (parallel, visual-first)
+  Stage 2.5 STRATEGY    — 🟡 BLOCKING human approval gate
+  Stage 3  PRODUCTION   — FLUX render (default) · Figma optional
+  Stage 4  REVIEW       — reflexion loop (frontier judge) + video gate
+  Stage 5  PRESENTATION — deliver with framing
+  Stage 6  CLOSE        — archive + account memory update
+```
+
+Every request is auto-classified into a **tier** (Express / Standard / Project / Retainer), which sets how many human gates apply and whether Figma is worth involving.
+
+---
+
+## The stack
+
+| Layer | Tool | Role |
+|------|------|------|
+| **Premium images (default)** | FLUX (via FAL) | The beauty layer — hero visuals, social, concept art |
+| **Editable scaffold (optional)** | Figma MCP | Token/component structure + FLUX image embedding |
+| **Text-critical visuals** | FLUX + Python PIL hybrid | Atmospheric background + pixel-perfect text overlay |
+| **Web / HTML** | claude-design | Landing pages, decks, prototypes |
+| **Video** | ai-video-generation / hyperframes | Reels, cinematic, HTML composites |
+| **Judgment (reasoning)** | Frontier model | Creative director, reviewer, voice check |
+| **Review loop** | reflexion-loop skill | Generator→Critic→Adjudicator with quantified stop conditions |
+
+### The FLUX → Figma unlock
+
+The single capability that makes the optional Figma path actually useful: embedding a generated FLUX image straight into a Figma frame, programmatically, zero manual steps.
+
+```js
+// Proven mechanism (via figma-ui MCP bridge):
+await figma.loadImage("<flux_png_url>", {
+  parentId, x, y, width, height, cornerRadius, scaleMode: "FILL"
+});
+```
+
+> ⚠️ `figma.create({ fill:{ type:"IMAGE", url } })` returns `"OK"` but renders **blank** — a silent false positive. `figma.createImageAsync()` isn't exposed (the plugin sandbox has no `fetch`). Use `loadImage`, and **always screenshot-verify** — an API "OK" is not proof the pixels rendered. Full notes: [`skills/creative-agency/references/figma-image-embedding.md`](skills/creative-agency/references/figma-image-embedding.md).
+
+---
+
+## Repo structure
+
+```
+agentic-creative-agency/
+├── README.md                  ← you are here
+├── docs/
+│   └── ecosystem-reference.md ← complete reference: every tool, cost, gate, decision
+├── config/
+│   └── routing.json           ← role → model/tool map (swap models here, not in skills)
+├── skills/                    ← the agent's procedural memory
+│   ├── creative-agency/       ← master orchestrator (SKILL.md + references + state_manager.py)
+│   ├── brand-dna/             ← brand system of record
+│   ├── critic-handbook/       ← 5-dimension review methodology
+│   ├── creative-review/       ← review orchestration
+│   ├── image-critique/        ← multi-pass image QA
+│   ├── design-lint/           ← web design QA (a11y, perf, Lighthouse)
+│   └── reflexion-loop/        ← Generator→Critic→Adjudicator loop
+└── profiles/                  ← the agents (SOUL.md + config.yaml)
+    ├── creative-director/     ← orchestrator, owns the pipeline
+    ├── reviewer/  content-stylist/  copywriter/  researcher/
+    ├── preflight/  graphics-designer/  social-media-manager/
+    ├── account-manager/  web-developer/
 ```
 
 ---
 
-## Full Stack Inventory
+## How the model routing works
 
-### Generation Tools
+Capability is referenced by **role**, never by a hardcoded model name. `config/routing.json` maps roles → the current best model/tool:
 
-| Tool | Type | Interface | Status |
-|------|------|-----------|--------|
-| FAL.ai / FLUX 2 Klein 9B | Cloud API | Hermes `image_generate` | ✅ Active |
-| Pixverse v6 | Cloud API | Hermes `video_generate` | ✅ Active |
-| ComfyUI | Local server | REST API (JSON workflow) | 🔧 Install |
-| Sivi | Cloud API | MCP server + REST | 🔧 Install |
-| Reframe | Local CLI | MCP server + CLI | 🔧 Install |
-| Screenshot-to-Code | Local server | Python API | 🔧 Install |
-| HyperFrames | Node CLI | `npx hyperframes` | ✅ Available |
+```json
+{
+  "roles": {
+    "creative_judgment": { "provider": "...", "model": "...", "fallback": {...} },
+    "reasoning_copy":    { "provider": "...", "model": "...", "fallback": {...} },
+    "fast_bulk":         { "provider": "...", "model": "...", "fallback": {...} },
+    "image_draft":       { "tool": "...", "fallback": "..." },
+    "image_hero":        { "tool": "...", "fallback": "..." },
+    "vision_review":     { "provider": "...", "model": "...", "fallback": {...} },
+    "brand_design":      { "tool": "figma-mcp", "fallback": "..." },
+    "web_build":         { "tool": "claude-design", "fallback": "..." }
+  }
+}
+```
 
-### Review Tools
-
-| Tool | Type | What It Scores | Status |
-|------|------|----------------|--------|
-| CLIP score | Python | Image-prompt alignment | 🔧 Install |
-| IQA-PyTorch (NIMA/BRISQUE) | Python | Aesthetic quality | 🔧 Install |
-| Colour Thief | Python | Palette extraction | 🔧 Install |
-| axe-core | Node | WCAG accessibility | 🔧 Install |
-| Pa11y | Node | Headless a11y CLI | 🔧 Install |
-| Lighthouse | Node | A11y + perf + SEO | 🔧 Install |
-| Stylelint | Node | CSS/SCSS enforcement | 🔧 Install |
-| Playwright Visual | Node | Visual regression | 🔧 Install |
-| Langfuse | Python | Iteration tracking | 🔧 Fix |
-
-### Core Skills
-
-| Skill | Origin | Role | Status |
-|-------|--------|------|--------|
-| `brand-dna` | Config | Brand identity system | ✅ Convert to wiki |
-| `critic-handbook` | Repurposed | CD review frameworks | ✅ Strip + keep |
-| `universal-reference-library` | Repurposed | Reference analysis | ✅ Move to wiki |
-| `verification-protocol` | Repurposed | Delivery gate | ✅ Strip + keep |
-| `hyperframes` | External | HTML→video | ✅ Keep |
-| `creative-ideation` | External | Idea generation | ✅ Keep |
-| `creative-review` | New | Unified review engine | 🏗️ Build |
-| `image-critique` | New | Automated image scoring | 🏗️ Build |
-| `design-lint` | New | Structural design QA | 🏗️ Build |
+When a better model ships, you update **one file** — every stage handler resolves through it. Swap in your own providers/models to run this on your own stack.
 
 ---
 
-## Conversation Flow
+## Quality system
 
-### `/agency` — Entry Point
-
-```
-You:    /agency
-
-Agent:  🎨 Creative Agency — ready.
-        What do you want to make?
-        carousel · reel · ad · post · site · pfp
-        Or send me a reference to study first.
-```
-
-### Flow A: Build from Brief
-
-```
-/agency → "carousel about X" → brief written → "proceed" → 
-build → auto-review → "ship" → delivered
-```
-
-### Flow B: Clone + Adapt
-
-```
-/agency → "clone this ad [URL]" → ad breakdown → adapted script → 
-"yes" → generate → review → delivered
-```
-
-### Flow C: Study Reference
-
-```
-/agency ref [URL] → 6-dimension analysis → toolkit profile saved → 
-library entry created
-```
-
-### Flow D: Review Output
-
-```
-/agency review → factory auto-scores → brain critique → 
-weighted verdict → fix/ship
-```
-
-### Flow E: Ship
-
-```
-ship → verification gate → cache sync → delivered to source group
-```
-
-### Any Other Path
-
-The agent detects intent from natural language. No subcommand memorization needed. Say what you want and the agent routes to the right skills and tools.
+- **Reflexion loop (primary):** ship at ≥ 8.5/10 · hard cap 3 iterations · stop if gain < 0.5 between iterations · reconceptualize below 6.0.
+- **Critic Handbook (fallback):** 5 dimensions — Craft, Coherence, Brand Alignment, Emotional Resonance, Creative Ambition.
+- **Image Critique:** Technical → Color → Composition → Intent, scored per dimension.
+- **Visual Clarity Test:** "Can someone who hasn't read the post understand the visual in 0.5s?"
+- **Video gate:** Motion Clarity Test (muted, 3s) + first/last-frame check + duration/brand fit.
 
 ---
 
-## `/agency` Availability
+## Running it on your own Hermes
 
-`/agency` works on all Hermes clients that connect to the same backend:
+1. Drop `skills/` into your `~/.hermes/skills/`.
+2. Drop `profiles/` into your `~/.hermes/profiles/`.
+3. Put `routing.json` at `~/.hermes/config/routing.json` and set the model/tool values to your providers.
+4. Wire a topic/channel to the `creative-director` profile.
+5. Trigger with natural language ("design a launch post for X") or `/agency`.
 
-- **Telegram** (primary) — via Hermes Gateway
-- **Hermes Desktop App** (M4 → M1 backend) — same agent, same routing
-- **Hermes TUI** (terminal) — local session
-- **Any MCP-connected client** — shares the same skill system
-
-The command is processed by the agent, not the client. Any client that reaches the agent sees the same behavior.
-
----
-
-## Installation Commands
-
-```bash
-# === IMAGE QUALITY SCORING ===
-pip install torch torchvision ftfy regex tqdm
-pip install git+https://github.com/openai/CLIP.git
-pip install colour-thief-py pyiqa
-
-# === ACCESSIBILITY ===
-npm install -g pa11y lighthouse
-
-# === STRUCTURAL LINTING ===
-npm install -g stylelint stylelint-config-standard
-
-# === VISUAL REGRESSION ===
-npm install -g backstopjs
-pip install playwright
-playwright install chromium
-
-# === OBSERVABILITY ===
-pip install langfuse
-
-# === DESIGN ENGINE ===
-npm install -g reframe
-
-# === COMPOSITING ===
-# ComfyUI: git clone https://github.com/comfyanonymous/ComfyUI.git
-# MoviePy: pip install moviepy  (already installed)
-```
+Read [`docs/ecosystem-reference.md`](docs/ecosystem-reference.md) for the full picture — every tool, real cost figures, every gate, and the honest assessment of what works and what doesn't.
 
 ---
 
-## Related
+## Credits
 
-- Hermes Agent: https://hermes-agent.nousresearch.com/docs
-- Reframe: https://github.com/ilya-makarov-dev/Reframe
-- HyperFrames: https://github.com/heygen-com/hyperframes
-- OpenMontage: https://github.com/calesthio/OpenMontage
-- tasteful-design: https://github.com/spsk-dev/tasteful-design
+Built with [Hermes Agent](https://hermes-agent.nousresearch.com) by Nous Research. Shared in public — if it works, publish it; if it broke, publish that too.
+
+*No API keys, secrets, or credentials are included in this repo. All model access is configured through your own environment.*

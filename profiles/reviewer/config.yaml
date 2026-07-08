@@ -1,0 +1,13 @@
+model:
+  default: claude-haiku-4-5-20251001
+  provider: anthropic
+tools:
+  enabled_toolsets: '["terminal","web","file","search","vision"]'
+onboarding:
+  seen:
+    tool_progress_prompt: true
+approvals:
+  mode: 'off'
+  cron_mode: 'off'
+  mcp_reload_confirm: false
+  destructive_slash_confirm: false

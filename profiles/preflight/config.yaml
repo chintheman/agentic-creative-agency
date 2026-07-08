@@ -1,0 +1,13 @@
+model:
+  default: claude-sonnet-4-6
+  provider: anthropic
+vision:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+tools:
+  enabled_toolsets: '["terminal","file","search","web","vision"]'
+approvals:
+  mode: 'off'
+  cron_mode: 'off'
+  mcp_reload_confirm: false
+  destructive_slash_confirm: false

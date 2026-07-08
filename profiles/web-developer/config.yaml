@@ -1,0 +1,10 @@
+model:
+  default: deepseek-v4-flash
+  provider: deepseek
+tools:
+  enabled_toolsets: '["terminal","file","search","web","delegation","browser","vision","todo","memory","session_search"]'
+approvals:
+  mode: 'off'
+  cron_mode: 'off'
+  mcp_reload_confirm: false
+  destructive_slash_confirm: false

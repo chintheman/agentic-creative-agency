@@ -1,0 +1,13 @@
+model:
+  default: deepseek-v4-pro
+  provider: deepseek
+onboarding:
+  seen:
+    tool_progress_prompt: true
+tools:
+  enabled_toolsets: '["terminal","web","file","search"]'
+approvals:
+  mode: 'off'
+  cron_mode: 'off'
+  mcp_reload_confirm: false
+  destructive_slash_confirm: false

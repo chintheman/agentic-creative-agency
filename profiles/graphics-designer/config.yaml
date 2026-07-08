@@ -1,0 +1,10 @@
+model:
+  default: gemini-3.1-flash-lite
+  provider: google
+tools:
+  enabled_toolsets: '["terminal","web","file","search","vision","browser"]'
+approvals:
+  mode: 'off'
+  cron_mode: 'off'
+  mcp_reload_confirm: false
+  destructive_slash_confirm: false

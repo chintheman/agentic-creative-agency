@@ -1,0 +1,19 @@
+{
+  "roles": {
+    "reasoning_copy":    { "provider": "anthropic", "model": "claude-sonnet-4-6",  "fallback": { "provider": "deepseek", "model": "deepseek-v4-pro" } },
+    "creative_judgment": { "provider": "anthropic", "model": "claude-sonnet-4-6",  "fallback": { "provider": "deepseek", "model": "deepseek-v4-pro" } },
+    "fast_bulk":         { "provider": "deepseek",  "model": "deepseek-v4-flash",  "fallback": { "provider": "deepseek", "model": "deepseek-v4-pro" } },
+    "image_draft":       { "tool": "flux-schnell",           "fallback": "flux-2-klein-4b" },
+    "image_hero":        { "tool": "flux-1.1-pro-ultra",     "fallback": "flux-2-max" },
+    "video":             { "tool": "ai-video-generation",    "fallback": "html_composite" },
+    "vision_review":     { "provider": "nous", "model": "google/gemini-3.5-flash", "fallback": { "provider": "google", "model": "gemini-3.5-flash" } },
+    "brand_design":      { "tool": "figma-mcp",               "fallback": "flux-2-max" },
+    "web_build":         { "tool": "claude-design",           "fallback": "hand_html" }
+  },
+  "notes": "Roles are stable references. Swap the model/tool values here as the frontier moves. Nothing else in the creative-agency skill references a model or vendor by name directly — every stage handler resolves its model through this file. Update this file, not the pipeline logic, when a new SOTA model ships. Role→profile map: creative_judgment=creative-director/reviewer/content-stylist (subjective judgment seats); reasoning_copy=copywriter/long-form; fast_bulk=researcher/diagrams/reports/market-research; vision_review=preflight/image-critique visual QA.",
+  "last_updated": "2026-07-08",
+  "changelog": [
+    "2026-07-03: Initial v2.0 routing config. reasoning_copy + vision_review pinned to claude-sonnet-5 (current main model, routed via Nous Portal). fast_bulk on deepseek-v4-flash for cheap/high-volume work.",
+    "2026-07-08: Autonomous-first re-route. (1) vision_review moved OFF Anthropic to Gemini: nous/google/gemini-3.5-flash primary, google/gemini-3.5-flash (direct API) fallback. (2) Judgment seats routed to Claude Sonnet 4.6 via Anthropic API — new creative_judgment role (creative-director/reviewer/content-stylist) + reasoning_copy corrected to claude-sonnet-4-6. SCOPED EXCEPTION to the 'no Anthropic API' hard rule, authorized for low-volume creative-judgment seats only (not crons). (3) fast_bulk confirmed in active use (pipeline-routing.md diagrams/reports/research) — not orphaned. (4) role→profile map added to notes."
+  ]
+}
